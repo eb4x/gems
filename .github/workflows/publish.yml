@@ -1,0 +1,71 @@
+name: Publish gems
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency: pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: eb4x/libvirt-ruby
+          ref: integration
+          path: libvirt-ruby
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: eb4x/vagrant-libvirt
+          ref: integration
+          path: vagrant-libvirt
+          persist-credentials: false
+          fetch-depth: 0 # git describe needs the tags
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - run: mkdir -p site/gems
+
+      # The version comes from PKG_VERSION in the Rakefile.
+      - name: Build ruby-libvirt
+        working-directory: libvirt-ruby
+        run: |
+          rake gem
+          mv pkg/*.gem ../site/gems/
+
+      # 0.12.2-25-gd82bf7a becomes 0.12.2.25, so every new commit sorts higher.
+      - name: Build vagrant-libvirt
+        working-directory: vagrant-libvirt
+        run: |
+          git describe --tags | sed 's/-g.*//; s/-/./' > lib/vagrant-libvirt/version
+          gem build vagrant-libvirt.gemspec
+          mv *.gem ../site/gems/
+
+      - name: Generate the index
+        run: |
+          gem install --no-document rubygems-generate_index
+          gem generate_index -d site
+          ls site/gems
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
