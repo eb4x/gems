@@ -26,6 +26,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # git describe needs the tags
 
+      - uses: actions/checkout@v7
+        with:
+          repository: eb4x/vagrant-libvirt-names
+          path: vagrant-libvirt-names
+          persist-credentials: false
+
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
@@ -45,6 +51,12 @@ jobs:
         run: |
           git describe --tags | sed 's/-g.*//; s/-/./' > lib/vagrant-libvirt/version
           gem build vagrant-libvirt.gemspec
+          mv *.gem ../site/gems/
+
+      - name: Build vagrant-libvirt-names
+        working-directory: vagrant-libvirt-names
+        run: |
+          gem build vagrant-libvirt-names.gemspec
           mv *.gem ../site/gems/
 
       - name: Generate the index
