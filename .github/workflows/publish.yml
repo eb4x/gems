@@ -28,8 +28,8 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          repository: eb4x/vagrant-libvirt-names
-          path: vagrant-libvirt-names
+          repository: eb4x/vagrant-libvirt-dns
+          path: vagrant-libvirt-dns
           persist-credentials: false
 
       - uses: ruby/setup-ruby@v1
@@ -53,10 +53,10 @@ jobs:
           gem build vagrant-libvirt.gemspec
           mv *.gem ../site/gems/
 
-      - name: Build vagrant-libvirt-names
-        working-directory: vagrant-libvirt-names
+      - name: Build vagrant-libvirt-dns
+        working-directory: vagrant-libvirt-dns
         run: |
-          gem build vagrant-libvirt-names.gemspec
+          gem build vagrant-libvirt-dns.gemspec
           mv *.gem ../site/gems/
 
       - name: Generate the index
